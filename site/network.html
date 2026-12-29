@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The network</title>
+<meta name="description" content="Every part of a one-layer transformer, following one question from start to finish.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Pages"><a href="index.html">Overview</a><a href="puzzle.html">1. The puzzle</a><a href="training.html">2. Training</a><a href="network.html" aria-current=page>3. The network</a><a href="experiments.html">4. Experiments</a><a href="inside.html">5. Inside</a><a href="next.html">6. Limits and next</a></nav>
+<header><div><h1>Inside the model, one question at a time</h1>
+<p>This is a transformer with a single layer, the same family of design as the big language models. We'll follow <code>75 + 66</code> through it. The answer is 44, and the network never saw this question or its mirror image in training.</p></div></header>
+<main>
+<section>
+<h2>The whole trip</h2>
+<div class="scroll"><table>
+<tr><th>Step</th><th>What happens</th><th>Knobs</th></tr>
+<tr><td>1. Look up</td><td>Each label becomes a row of 128 numbers</td><td>12,928</td></tr>
+<tr><td>2. Gather</td><td>"=" collects information from 75 and 66</td><td>65,536</td></tr>
+<tr><td>3. Combine</td><td>512 neurons mix the two together</td><td>131,712</td></tr>
+<tr><td>4. Score</td><td>Each of the 97 answers gets a score</td><td>12,416</td></tr>
+</table></div>
+<p>Total: 222,592 knobs, nearly all starting as random numbers (640 of them start at zero). The full code is about 60 lines in <a href="https://github.com/krmayankk/grokking-lab/blob/main/model.py"><code>model.py</code></a>.</p>
+</section>
+<section>
+<h2>1. Look up: a label becomes 128 numbers</h2>
+<pre><code>x = self.embed[questions] + self.position</code></pre>
+<p>The question arrives as three labels: <code>[75, 66, 97]</code>, where 97 stands for "=". The network has a table with one row of 128 knobs for each label, and it simply looks up the rows. It also adds a row for the place in the question: first, second or third.</p>
+<p>We don't feed in the value 75, because that would tell the network that 75 is close to 76. It has to find that out itself. At the start all rows are random, so if they end up in a pattern, training put it there.</p>
+</section>
+<section>
+<h2>2. Gather: "=" looks at the numbers</h2>
+<pre><code>match = query("=") · key(each token)      # how relevant is each token?
+share = softmax(match)                    # turn that into shares that add up to 1
+moved = share × value(each token)         # collect that much from each</code></pre>
+<p>This is <strong>attention</strong>. The answer is read at "=", which knows nothing about 75 or 66 yet. So it asks a question (the <em>query</em>), each token describes itself (the <em>key</em>) and offers some content (the <em>value</em>). The code above is shortened; the real version is four lines.</p>
+<p>It does this four times in parallel, with four "heads". Here is how each head shared its attention on our question:</p>
+<div class="scroll"><table>
+<tr><th>Head</th><th>on 75</th><th>on 66</th><th>on "="</th></tr>
+<tr><td>Before training, all heads</td><td>about 33%</td><td>about 33%</td><td>about 34%</td></tr>
+<tr><td>After, head 1</td><td>34%</td><td>65%</td><td>1%</td></tr>
+<tr><td>After, head 2</td><td>58%</td><td>42%</td><td>0%</td></tr>
+<tr><td>After, head 3</td><td>30%</td><td>70%</td><td>0%</td></tr>
+<tr><td>After, head 4</td><td>76%</td><td>24%</td><td>0%</td></tr>
+</table></div>
+<p>It learned to ignore "=" and look only at the two numbers.</p>
+</section>
+<section>
+<h2>3. Combine: 512 neurons</h2>
+<pre><code>neurons = relu(x @ layer_in + bias_in)    # negative results become 0
+x = x + neurons @ layer_out + bias_out</code></pre>
+<p>Each neuron adds up the 128 numbers with its own set of knobs, and outputs zero if the total is negative. That cut-off, called <strong>ReLU</strong>, is what lets the network do more than add and scale its inputs.</p>
+<p>In both steps, the result is <em>added</em> to what was already there (<code>x = x + ...</code>). That keeps earlier information available, and gives the slopes a direct route back during training.</p>
+</section>
+<section>
+<h2>4. Score: which answer fits best?</h2>
+<pre><code>return x @ self.unembed.T                 # 97 scores</code></pre>
+<p>The final 128 numbers are compared with one row of knobs per possible answer. The highest score wins.</p>
+<div class="scroll"><table>
+<tr><th></th><th>First choice</th><th>Chance it gave to 44</th></tr>
+<tr><td>Before training</td><td>34 (wrong)</td><td>1.5%</td></tr>
+<tr><td>After training</td><td>44 (right)</td><td>99.99997%</td></tr>
+</table></div>
+</section>
+<section>
+<h2>Why this design?</h2>
+<details open><summary>Why a transformer, when something simpler could work?</summary>
+<p>A plain network without attention can learn this puzzle too. We chose a transformer because it's the building block of today's language models, so what you learn here carries over. It's also the design that earlier researchers took apart, which lets us check our findings against theirs.</p></details>
+<details><summary>What we left out compared with a real language model</summary>
+<p>A language model stacks many such layers and usually normalizes the numbers between them. We leave out normalization because it makes the inside harder to read. We also calculate attention only for "=", since the other two positions never affect the answer.</p></details>
+<details><summary>Follow another question yourself</summary>
+<pre><code>python3 trace.py 5 10</code></pre>
+<p>This prints the attention shares and top answers, before and after training. You need the trained network first: see <a href="experiments.html">how to run it</a>.</p></details>
+</section>
+<div class="stop"><strong>You can stop here and know:</strong> what every knob in a small transformer is for. What the network <em>did</em> with them is the subject of the next two pages.</div>
+<div class="next"><a href="training.html">Back: 2. Training</a><a href="experiments.html">Next: 4. Experiments</a></div>
+</main>
+<footer>Code, data and every result: <a href="https://github.com/krmayankk/grokking-lab">krmayankk/grokking-lab</a></footer>
+<script src="site.js"></script>
+</body>
+</html>

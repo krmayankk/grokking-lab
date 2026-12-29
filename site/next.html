@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limits and next</title>
+<meta name="description" content="What this work does not show, what others found first, and what to try next.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Pages"><a href="index.html">Overview</a><a href="puzzle.html">1. The puzzle</a><a href="training.html">2. Training</a><a href="network.html">3. The network</a><a href="experiments.html">4. Experiments</a><a href="inside.html">5. Inside</a><a href="next.html" aria-current=page>6. Limits and next</a></nav>
+<header><div><h1>What we didn't show, and what to try next</h1>
+<p>Good research says where it stops. Here is what's ours, what isn't, and which questions are still open for us.</p></div></header>
+<main>
+<section>
+<h2>What's new here, and what isn't</h2>
+<p>The main findings are not new. Others discovered them, and we reproduced them with our own code:</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2201.02177">Power and others, 2022</a> discovered grokking on puzzles like this one.</li>
+<li><a href="https://arxiv.org/abs/2301.05217">Nanda and others, 2023</a> took such a network apart, found the circles and trigonometry, and showed that progress is gradual inside. Our model and training settings follow theirs closely.</li>
+<li><a href="https://arxiv.org/abs/2306.17844">Zhong and others, 2023</a> showed that similar networks can use more than one method.</li>
+<li><a href="https://arxiv.org/abs/2210.01117">Liu and others, 2022</a> linked grokking to the size of the knobs, and found it outside math puzzles too.</li>
+</ul>
+<p>What we add is a version you can follow line by line, rerun for free, and check against the raw results.</p>
+</section>
+<section>
+<h2>Limits</h2>
+<ul>
+<li><strong>One puzzle, one design.</strong> Nothing here shows that large language models learn this way.</li>
+<li><strong>"Never" means 20,000 steps.</strong> The runs that got stuck might get there with more time. With 20% of the examples, one circle had already reached 13% of the table.</li>
+<li><strong>Some results are single runs.</strong> Only the main setup was repeated with five starts.</li>
+<li><strong>"Understanding" is shorthand.</strong> We mean that it answers questions it never saw, using a structure that matches the rule.</li>
+</ul>
+</section>
+<section>
+<h2>Try these yourself</h2>
+<div class="scroll"><table>
+<tr><th>Question</th><th>How to start</th></tr>
+<tr><td>Was the 20% run stuck, or just slow?</td><td><code>python3 train.py --name longer --train-share 0.2 --steps 100000</code></td></tr>
+<tr><td>How much weight decay is enough?</td><td>Try <code>--weight-decay</code> 0.1, 0.3 and 3</td></tr>
+<tr><td>Do circles appear for multiplication?</td><td>Change <code>(a + b)</code> to <code>(a * b)</code> in <code>data.py</code>. The order of the numbers will look different.</td></tr>
+<tr><td>Can you predict the jump?</td><td>Watch the circles grow, and guess the step before the score moves</td></tr>
+</table></div>
+</section>
+<section>
+<h2>Where we go next</h2>
+<ol>
+<li><strong>A puzzle that isn't math.</strong> Here we knew the rule and could check the answer. Next we want a pattern with no formula to compare against, such as family relationships, and see what shape the network gives it.</li>
+<li><strong>A small model for a real job.</strong> Sorting Kubernetes issues into bugs and features raises the same question in practice: did it memorize one project's vocabulary, or learn what a bug report looks like?</li>
+</ol>
+<p>Found a mistake, or something unclear? <a href="https://github.com/krmayankk/grokking-lab/issues">Open an issue</a>.</p>
+</section>
+<div class="next"><a href="inside.html">Back: 5. Inside</a></div>
+</main>
+<footer>Code, data and every result: <a href="https://github.com/krmayankk/grokking-lab">krmayankk/grokking-lab</a></footer>
+<script src="site.js"></script>
+</body>
+</html>

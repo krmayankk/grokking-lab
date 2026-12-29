@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the trained network</title>
+<meta name="description" content="Finding the circles inside the trained network, and proving that it uses them.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Pages"><a href="index.html">Overview</a><a href="puzzle.html">1. The puzzle</a><a href="training.html">2. Training</a><a href="network.html">3. The network</a><a href="experiments.html">4. Experiments</a><a href="inside.html" aria-current=page>5. Inside</a><a href="next.html">6. Limits and next</a></nav>
+<header><div class="hero"><div><h1>It built its own clocks</h1>
+<p>The network stores each number as a row of 128 knobs. Those rows started out random. Seen from the right angle, they now lie on circles.</p>
+<p>Circle 1 goes round in order: 0, 1, 2, up to 96. The others take jumps. In circle 6, each number sits 6 places further round than the one before.</p></div>
+<div data-dial="all"></div></div></header>
+<main>
+<section>
+<h2>How we found the circles</h2>
+<p>You can't picture 128 dimensions, so we test for one shape at a time. Circle <em>k</em> is what you get when each number moves <em>k</em> places round. On a 97-hour clock there are 48 different ones. For each, we ask how much of the number table it accounts for.</p>
+<div class="two">
+<figure><h3>The main run</h3><div class="chart" data-strength="main" data-label="Share of the number table per circle, main run. Circles 1, 6, 28 and 47 stand out at 20 to 27 percent each."></div><figcaption>Circles 1, 6, 28 and 47 account for 95% of the table.</figcaption></figure>
+<figure><h3>With shuffled answers</h3><div class="chart" data-strength="scrambled" data-label="Share of the number table per circle with shuffled answers. No circle stands out; all are near 2 percent."></div><figcaption>No circle stands out. Each has about 2%, as chance predicts.</figcaption></figure>
+</div>
+<p>The circles depend on the random start. Other runs settled on different sets of four or five, such as 12, 26, 32 and 43.</p>
+</section>
+<section>
+<h2>Does it use them, or are they decoration?</h2>
+<p>A pattern you can see isn't always one the network relies on. So we edited the number table and tested again:</p>
+<div class="scroll"><table>
+<tr><th>Number table</th><th>Score on hidden questions</th></tr>
+<tr><td>Untouched</td><td>100%</td></tr>
+<tr><td>Only the four circles kept</td><td>99.98%</td></tr>
+<tr><td>Only the four circles removed</td><td>1.2%</td></tr>
+</table></div>
+<p>The circles are both enough and necessary. Every other run that learned to add gave the same picture: at least 99.5% with only its circles, and at most 1.5% without them.</p>
+</section>
+<section>
+<h2>The jump is sudden, but the learning isn't</h2>
+<div class="chart" data-lines="main:test,main:circles" data-max="10000" data-label="The four circles' share of the number table rises steadily from step 0, well before the hidden score jumps around step 4,000."></div>
+<p>At step 2,000 the network got only 13.5% of the hidden questions right. From the outside, it looked stuck. Yet the four circles had already grown from 8% to 26% of the table. The score jumps once they're strong enough to beat the memorized answers.</p>
+</section>
+<section>
+<h2>Why circles can add</h2>
+<p>Put each number at an angle on the circle. Adding two numbers then means adding two angles, and going past the top wraps round by itself, just like a clock.</p>
+<p>The network can't add angles directly, but it can work with the positions of the points, which are cosines and sines. School trigonometry connects the two:</p>
+<pre><code>cos(a + b) = cos(a) × cos(b) − sin(a) × sin(b)</code></pre>
+<p>Then each possible answer <em>c</em> gets a high score if its angle matches the angle of a + b.</p>
+<h3>Why several circles?</h3>
+<p>On circle 1, the numbers 44 and 45 are almost in the same place, so their scores are almost equal. Add more circles and only the right answer scores high on all of them. Try it for 75 + 66 = 44:</p>
+<div class="controls"><button data-vote="1" aria-pressed="true"><span>Circle 1</span></button><button data-vote="6" aria-pressed="false"><span>Circle 6</span></button><button data-vote="28" aria-pressed="false"><span>Circle 28</span></button><button data-vote="47" aria-pressed="false"><span>Circle 47</span></button></div>
+<div class="chart" id="votes"></div>
+<p id="rival" class="big" aria-live="polite"></p>
+<p>This chart is the ideal formula with every circle counted equally, not the network's own output. Fitting the same formula to the network's real scores, over all 9,409 questions, explains 93% of their variation.</p>
+<details><summary>What we haven't shown</summary>
+<p>We showed that the network depends on its circles and that its scores follow the angle formula closely. We did not trace <em>how</em> the neurons multiply the cosines and sines.</p>
+<p>That matters because there's more than one way to do it. A 2023 paper, <a href="https://arxiv.org/abs/2306.17844">The Clock and the Pizza</a>, found that similar networks can use the same circles with a different method. We haven't tested which one ours uses.</p></details>
+<details><summary>Why the picture alone proves nothing</summary>
+<p>We chose the viewing angle that shows each circle best. With 128 dimensions and only 97 numbers, there is enough room that a well-chosen angle can make even random rows look roughly circular. So the picture is an illustration. The evidence is the strength chart, where shuffled answers show no circle, and the test where we removed the circles.</p>
+<p>The slider avoids this trap: it keeps the final angle fixed and shows the earlier rows from there.</p></details>
+<details><summary>The math of finding circle k</summary>
+<p>Take two waves over the numbers n = 0 to 96: cos(2πkn/97) and sin(2πkn/97). Multiply the number table by both, and measure how much of its total size they capture. This is a Fourier transform along the number axis. The 48 circles together capture everything except the average row, so their shares add up to 100%. See <code>circle_strength</code> in <code>analyze.py</code>.</p>
+<p>We count a circle as a main one if it has at least 5%. With no pattern at all, each would have about 2%.</p></details>
+</section>
+<div class="stop"><strong>You can stop here and know:</strong> what the network learned, and the evidence that it depends on it.</div>
+<div class="next"><a href="experiments.html">Back: 4. Experiments</a><a href="next.html">Next: 6. Limits and next</a></div>
+</main>
+<footer>Code, data and every result: <a href="https://github.com/krmayankk/grokking-lab">krmayankk/grokking-lab</a></footer>
+<script src="data.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
