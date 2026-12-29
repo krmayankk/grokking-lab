@@ -1,0 +1,19 @@
+# Learnings
+
+## 2026-12-29: first full set of runs
+
+- **A better-than-guessing score wasn't understanding.** Without weight decay the network
+  got 6.9% of the hidden questions. Nearly all of it came from questions whose mirror
+  image (b + a) was in the training set: 23% on those, 0.2% on the rest. We now report
+  both numbers.
+- **The jump is sudden only from the outside.** At step 2,000 the score was 13.5%, but the
+  four circles had already tripled their share of the number table, from 8% to 26%.
+- **Timing is mostly luck.** Changing only the random start and shuffle moved the jump from
+  step 4,100 to step 14,600. Don't read much into a single run's timing.
+- **We expected one circle and got four or five.** An early draft said the numbers would
+  simply line up like a clock. They do, but on several circles at once, and most of them
+  go round in jumps.
+- **A circle in a picture is weak evidence.** With 128 dimensions, a well-chosen angle can
+  make random data look round. Removing the circles and testing again is what settled it.
+- **Our first model did work it didn't need.** Only "=" produces the answer, so only "="
+  has to look at the other tokens. Dropping the rest gave identical scores and simpler code.
