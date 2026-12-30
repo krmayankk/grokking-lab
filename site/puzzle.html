@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The puzzle</title>
+<meta name="description" content="Adding on a 97-hour clock, and why most questions are hidden from the network.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Pages"><a href="index.html">Overview</a><a href="puzzle.html" aria-current=page>1. The puzzle</a><a href="training.html">2. Training</a><a href="network.html">3. The network</a><a href="experiments.html">4. Experiments</a><a href="inside.html">5. Inside</a><a href="next.html">6. Limits and next</a></nav>
+<header><div><h1>The puzzle: adding on a clock with 97 hours</h1>
+<p>Count from 0 to 96, and after 96 go back to 0. The network has to learn to add on this clock from examples, without ever being told the rule.</p></div></header>
+<main>
+<section class="two">
+<div>
+<h2>Try it</h2>
+<div class="controls"><label>First number <input id="a" type="number" min="0" max="96" value="75"></label><label>Second number <input id="b" type="number" min="0" max="96" value="66"></label></div>
+<p class="big" id="sum" aria-live="polite"></p>
+<p>Blue is the first number. Orange carries on from there with the second. The hand points at the answer.</p>
+<p>In math this is written <code>(a + b) mod 97</code>. In Python it's <code>(a + b) % 97</code>, the remainder after dividing by 97.</p>
+</div>
+<svg class="dial" id="clock" viewBox="-115 -115 230 230" role="img" aria-label="A clock with 97 hours"></svg>
+</section>
+<section>
+<h2>Why such a simple puzzle?</h2>
+<p>Because we already know the rule, we can check what the network discovered. With a puzzle nobody understands, it would be hard to tell a real discovery from wishful thinking.</p>
+<p>It's also small. There are only 97 × 97 = 9,409 possible questions, so a full training run fits on an ordinary computer.</p>
+<h3>Doesn't a network already know how to add?</h3>
+<p>A chatbot has read about addition and clocks. Ours has read nothing. It starts as random numbers, and <code>63</code> is just a label to it. We could swap every number for a picture (🐸 + 🍕 = 🚗) and the puzzle would be exactly the same.</p>
+<h3>Why 97?</h3>
+<p>It's the size used in the 2022 paper that first described grokking. It's large enough that memorizing is hard work and small enough to train quickly. It's also a prime number, which means the clock has no smaller clocks hidden inside it. On a 12-hour clock, the network could get halfway by learning only odd and even.</p>
+</section>
+<section>
+<h2>We hide 70% of the questions</h2>
+<p>If the network saw every question, memorizing and understanding would look the same. So we shuffle the questions and split them:</p>
+<div class="scroll"><table>
+<tr><th>Set</th><th>Questions</th><th>Used for</th></tr>
+<tr><td>Training</td><td>2,822 (30%)</td><td>The network learns from these</td></tr>
+<tr><td>Hidden</td><td>6,587 (70%)</td><td>Only for checking, never for learning</td></tr>
+</table></div>
+<p>Random guessing gets about 1 in 97 right, or 1%. Anything well above that on the hidden questions means the network learned something that carries over.</p>
+<details><summary>The code</summary>
+<pre><code>p = 97
+data = []
+for a in range(p):
+    for b in range(p):
+        data.append((a, b, (a + b) % p))    # every question and its answer
+
+random.seed(0)                              # the same shuffle every time
+random.shuffle(data)
+n_train = int(0.3 * len(data))
+train, test = data[:n_train], data[n_train:]</code></pre>
+<p>Without the shuffle, the training set would only contain values of <code>a</code> from 0 to 29. The network would then be tested on numbers it had never seen in that position.</p>
+</details>
+<details><summary>A loophole worth checking: a + b is the same as b + a</summary>
+<p>If <code>40 + 63</code> is a training question, then <code>63 + 40</code> isn't really new. The network could copy the answer without knowing how to add. So we also score it on the 4,643 hidden questions whose mirror image is hidden too. This turned out to matter, as you'll see in <a href="experiments.html">the experiments</a>.</p>
+</details>
+</section>
+<div class="stop"><strong>You can stop here and know:</strong> what the network is asked to do, and why its score on hidden questions is the one that counts.</div>
+<div class="next"><a href="index.html">Back: Overview</a><a href="training.html">Next: 2. Training</a></div>
+</main>
+<footer>Code, data and every result: <a href="https://github.com/krmayankk/grokking-lab">krmayankk/grokking-lab</a></footer>
+<script src="site.js"></script>
+</body>
+</html>

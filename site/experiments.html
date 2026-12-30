@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Experiments</title>
+<meta name="description" content="Eleven training runs that test whether grokking is real and what causes it.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Pages"><a href="index.html">Overview</a><a href="puzzle.html">1. The puzzle</a><a href="training.html">2. Training</a><a href="network.html">3. The network</a><a href="experiments.html" aria-current=page>4. Experiments</a><a href="inside.html">5. Inside</a><a href="next.html">6. Limits and next</a></nav>
+<header><div><h1>Eleven runs to find out what causes the jump</h1>
+<p>One good-looking chart could be luck. So we changed one thing at a time and trained from scratch each time, on GitHub's free machines, so the result doesn't depend on anyone's laptop.</p></div></header>
+<main>
+<section>
+<h2>Is it luck? Five random starts, five jumps</h2>
+<div class="chart" data-seeds data-lines="main:test,seed1:test,seed2:test,seed3:test,seed4:test" data-max="20000" data-label="Hidden-question accuracy for five random starts. All reach 100%, at steps between about 4,000 and 15,000."></div>
+<p>Each line is the score on hidden questions for a different random start and a different shuffle. All five memorized the training questions by step 200. They passed 95% on the hidden ones at steps 4,100, 5,700, 9,300, 9,400 and 14,600.</p>
+<p>So the jump is reliable, but its timing isn't. One run can't tell you when it will happen.</p>
+</section>
+<section>
+<h2>What causes it? Take things away</h2>
+<p>Make a guess before you look: which of these will still get the hidden questions right?</p>
+<div class="two">
+<figure><h3>Without weight decay</h3><div class="chart" data-lines="no-decay:train,no-decay:test" data-max="20000" data-label="Without weight decay, training accuracy is 100% and hidden accuracy stays at 6.9%."></div><figcaption>Stuck at 6.9% after 20,000 steps.</figcaption></figure>
+<figure><h3>With shuffled answers</h3><div class="chart" data-lines="scrambled:train,scrambled:test" data-max="20000" data-label="With shuffled answers, training accuracy is 100% and hidden accuracy stays at 1%."></div><figcaption>Stuck at 1%. There is no rule to find.</figcaption></figure>
+</div>
+<p>All of them memorized perfectly. With shuffled answers, memorizing is all there is to do, and the network does it just as easily. A perfect training score proves nothing about understanding.</p>
+<h3>Why 6.9% and not 1%?</h3>
+<p>Without weight decay, the network does better than guessing, but not because it can add. On hidden questions whose mirror image was in the training set, it scored 23%. On those whose mirror was hidden too, it scored 0.2%. It had partly noticed that a + b equals b + a, and nothing more.</p>
+<p>The main run passes that same check: 100% on the 4,643 questions that were hidden both ways round.</p>
+</section>
+<section>
+<h2>More examples make it happen sooner</h2>
+<p>Steps needed to reach 95% on hidden questions, by share of the questions used for training:</p>
+<div class="bars">
+<span>10%</span><span>Not within 20,000 steps</span><span></span>
+<span>20%</span><span>Not within 20,000 steps</span><span></span>
+<span>30%</span><b style="width:100%"></b><span>4,100</span>
+<span>40%</span><b style="width:48.8%"></b><span>2,000</span>
+<span>50%</span><b style="width:22%"></b><span>900</span>
+</div>
+<p>That fits a simple explanation: memorizing costs more with every extra example, while a rule costs the same however many there are. These are single runs, though, and the random starts above differed by more than three times.</p>
+</section>
+<section>
+<h2>All the numbers</h2>
+<div class="scroll"><table>
+<tr><th>Run</th><th>Change</th><th>95% on hidden at step</th><th>Hidden score at the end</th></tr>
+<tr><td>main</td><td>None</td><td>4,100</td><td>100%</td></tr>
+<tr><td>seed1</td><td>Random start 1</td><td>9,300</td><td>99.94%</td></tr>
+<tr><td>seed2</td><td>Random start 2</td><td>14,600</td><td>100%</td></tr>
+<tr><td>seed3</td><td>Random start 3</td><td>9,400</td><td>100%</td></tr>
+<tr><td>seed4</td><td>Random start 4</td><td>5,700</td><td>100%</td></tr>
+<tr><td>no-decay</td><td>No weight decay</td><td>Never</td><td>6.9%</td></tr>
+<tr><td>scrambled</td><td>Shuffled answers</td><td>Never</td><td>1.0%</td></tr>
+<tr><td>share10</td><td>10% for training</td><td>Never</td><td>0.6%</td></tr>
+<tr><td>share20</td><td>20% for training</td><td>Never</td><td>1.8%</td></tr>
+<tr><td>share40</td><td>40% for training</td><td>2,000</td><td>100%</td></tr>
+<tr><td>share50</td><td>50% for training</td><td>900</td><td>100%</td></tr>
+</table></div>
+<p>"Never" means not within the 20,000 steps we ran. All 11 runs reached 100% on their training questions by step 200.</p>
+<details open><summary>Run it yourself</summary>
+<pre><code>git clone https://github.com/krmayankk/grokking-lab
+cd grokking-lab
+pip install -r requirements.txt
+
+python3 train.py                                     # the main run
+python3 train.py --name no-decay --weight-decay 0    # without the pull
+python3 train.py --name scrambled --scramble         # no rule to find
+python3 analyze.py                                   # open them up</code></pre>
+<p>The main run took 14 minutes on a free GitHub machine, with no graphics card. To run all eleven at once for free, fork the repo and start the "experiments" workflow from the Actions tab. Your step numbers will differ a little. We ran all eleven twice, and the jump came up to 7% earlier or later the second time, with the same runs succeeding and failing. The likely cause is tiny rounding differences between machines, which add up over thousands of steps.</p></details>
+</section>
+<div class="stop"><strong>You can stop here and know:</strong> the jump is real and repeatable, and in this setup it needed a rule to find, enough examples and a pull towards small knobs.</div>
+<div class="next"><a href="network.html">Back: 3. The network</a><a href="inside.html">Next: 5. Inside</a></div>
+</main>
+<footer>Code, data and every result: <a href="https://github.com/krmayankk/grokking-lab">krmayankk/grokking-lab</a></footer>
+<script src="data.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

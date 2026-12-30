@@ -1,0 +1,38 @@
+name: experiments
+# Trains every run from scratch on GitHub's free machines, so the results
+# don't depend on anyone's laptop. Download them from the run's "Artifacts".
+on:
+  workflow_dispatch:
+  push:
+    paths: [data.py, model.py, train.py, requirements.txt]
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: main, options: "" }
+          - { name: seed1, options: "--seed 1" }
+          - { name: seed2, options: "--seed 2" }
+          - { name: seed3, options: "--seed 3" }
+          - { name: seed4, options: "--seed 4" }
+          - { name: no-decay, options: "--weight-decay 0" }
+          - { name: scrambled, options: "--scramble" }
+          - { name: share10, options: "--train-share 0.1" }
+          - { name: share20, options: "--train-share 0.2" }
+          - { name: share40, options: "--train-share 0.4" }
+          - { name: share50, options: "--train-share 0.5" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+      - run: python train.py --name ${{ matrix.name }} ${{ matrix.options }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: results/${{ matrix.name }}.*
