@@ -4,7 +4,7 @@ name: experiments
 on:
   workflow_dispatch:
   push:
-    paths: [data.py, model.py, train.py, requirements.txt, .github/workflows/experiments.yml]
+    paths: [data.py, model.py, train.py, requirements.txt]
 permissions:
   contents: read
 jobs:
@@ -35,4 +35,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
-          path: results/
+          path: results/${{ matrix.name }}.*
