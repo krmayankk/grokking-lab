@@ -33,7 +33,8 @@ class Net(nn.Module):
         self.bias_out = nn.Parameter(torch.zeros(d))
         self.unembed = knobs(p, d)                # one score per possible answer
 
-    def forward(self, questions):
+    def summary(self, questions):
+        """Turn each question into one row of 128 numbers."""
         # 1. Look up each label's row, and add where it sits in the question.
         x = self.embed[questions] + self.position                 # n, 3, d
 
@@ -49,7 +50,8 @@ class Net(nn.Module):
 
         # 3. "=" now carries a mix of a and b. The neurons combine them.
         neurons = torch.relu(x @ self.layer_in.T + self.bias_in)  # n, hidden
-        x = x + neurons @ self.layer_out.T + self.bias_out
+        return x + neurons @ self.layer_out.T + self.bias_out     # n, d
 
-        # 4. One score for each of the 97 possible answers.
-        return x @ self.unembed.T                                 # n, p
+    def forward(self, questions):
+        # 4. Compare the summary with each of the 97 answer rows: one score each.
+        return self.summary(questions) @ self.unembed.T           # n, p
