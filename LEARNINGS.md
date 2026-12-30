@@ -25,3 +25,12 @@
   they become 1 summary row, and that's compared with 97 answer rows.
 - **Pick the example with care.** We first explained nudging with 75 + 66, but that is a hidden
   question, so the network is never corrected on it. The walkthrough now uses 63 + 40.
+
+## 2026-12-29: running everything twice
+
+- **The same seed didn't give identical runs.** Repeating all 11 on GitHub's machines gave the
+  same conclusions, but the jump moved by up to 7% (the main run: step 4,100, then 3,800).
+  The likely cause is rounding that differs between machines; we haven't confirmed it. So
+  we quote steps as measurements of one run, not as fixed facts.
+- **The circles aren't fixed either.** Of the 7 runs that learned to add, 4 rebuilt exactly the
+  same circles and 3 changed one or two. All 7 still relied on whichever circles they had.

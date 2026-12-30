@@ -68,7 +68,7 @@ python3 train.py                                     # the main run
 python3 train.py --name no-decay --weight-decay 0    # without the pull
 python3 train.py --name scrambled --scramble         # no rule to find
 python3 analyze.py                                   # open them up</code></pre>
-<p>The main run took 14 minutes on a free GitHub machine, with no graphics card. To run all eleven at once for free, fork the repo and start the "experiments" workflow from the Actions tab. Exact step numbers may differ a little between machines, because rounding differs.</p></details>
+<p>The main run took 14 minutes on a free GitHub machine, with no graphics card. To run all eleven at once for free, fork the repo and start the "experiments" workflow from the Actions tab. Your step numbers will differ a little. We ran all eleven twice, and the jump came up to 7% earlier or later the second time, with the same runs succeeding and failing. The likely cause is tiny rounding differences between machines, which add up over thousands of steps.</p></details>
 </section>
 <div class="stop"><strong>You can stop here and know:</strong> the jump is real and repeatable, and in this setup it needed a rule to find, enough examples and a pull towards small knobs.</div>
 <div class="next"><a href="network.html">Back: 3. The network</a><a href="inside.html">Next: 5. Inside</a></div>
