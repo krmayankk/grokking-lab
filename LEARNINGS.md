@@ -17,3 +17,11 @@
   make random data look round. Removing the circles and testing again is what settled it.
 - **Our first model did work it didn't need.** Only "=" produces the answer, so only "="
   has to look at the other tokens. Dropping the rest gave identical scores and simpler code.
+
+## 2026-12-29: explaining it
+
+- **Start with one question, not the parts.** Our first draft opened with a table of parts and
+  knob counts, and it lost the reader. What worked was a spreadsheet picture: 3 rows go in,
+  they become 1 summary row, and that's compared with 97 answer rows.
+- **Pick the example with care.** We first explained nudging with 75 + 66, but that is a hidden
+  question, so the network is never corrected on it. The walkthrough now uses 63 + 40.

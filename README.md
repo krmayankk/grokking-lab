@@ -54,6 +54,7 @@ To repeat all 11 runs without your own computer, fork the repo and start the
 | `data.py` | Makes the questions and hides 70% |
 | `model.py` | The whole network, with every matrix written out |
 | `train.py` | The training loop: guess, measure, find slopes, nudge |
+| `first_steps.py` | Shows one training question over the first 200 steps, for the tutorial's walkthrough |
 | `trace.py` | Follows one question through the network, before and after training |
 | `analyze.py` | Finds the circles and tests them |
 | `results/` | The measured results behind every chart |

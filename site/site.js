@@ -102,6 +102,28 @@ if (clock) {
   A.oninput = B.oninput = draw; draw();
 }
 
+// ---- a walkthrough that adds one step per click (without this script, all steps show)
+$$('[data-steps]').forEach(list => {
+  const items = [...list.children], bar = document.createElement('div'); let shown = 1;
+  bar.className = 'controls';
+  bar.innerHTML = '<button id="step-next"></button><button id="step-all">Show all</button>';
+  list.after(bar);
+  const [next, all] = bar.children;
+  const draw = () => {
+    items.forEach((li, i) => li.hidden = i >= shown);
+    const done = shown >= items.length;
+    next.textContent = done ? 'Start over' : `Next step (${shown} of ${items.length})`;
+    all.hidden = done;
+  };
+  next.onclick = () => {
+    shown = shown >= items.length ? 1 : shown + 1; draw();
+    const h = $('h3', items[shown - 1]); h.tabIndex = -1; h.focus({preventScroll: true});
+    h.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  };
+  all.onclick = () => { shown = items.length; draw(); };
+  draw();
+});
+
 // ---- one knob, trained by hand
 const knob = $('#knob');
 if (knob) {
